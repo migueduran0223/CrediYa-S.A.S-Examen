@@ -102,16 +102,7 @@ El archivo `reportes.txt` se crea al generar el primer informe y acumula cada ej
 
 ## Repositorio GitHub
 
-El proyecto queda listo para versionar. Para crear un repositorio local y publicarlo desde GitHub CLI:
-
-```powershell
-git init
-git add .
-git commit -m "Completa sistema de cartera CrediYa"
-gh repo create CrediYa-S.A.S --public --source=. --remote=origin --push
-```
-
-El comando crea el repositorio como público para que el docente pueda consultarlo. Los registros incluidos son ficticios.
+Esta versión está publicada en el repositorio independiente [CrediYa-S.A.S-Examen](https://github.com/migueduran0223/CrediYa-S.A.S-Examen), basada en el proyecto [CrediYa-S.A.S](https://github.com/migueduran0223/CrediYa-S.A.S). Incluye el módulo de reportes de cartera desarrollado para esta entrega. Los registros incluidos son ficticios.
 
 ## Dependencias
 
