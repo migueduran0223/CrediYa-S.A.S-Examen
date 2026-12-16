@@ -77,6 +77,9 @@ public class Prestamo {
 
     /** Aplica un abono válido y actualiza el saldo y el estado. */
     public void registrarAbono(BigDecimal abono) {
+        if (estado == EstadoPrestamo.CANCELADO) {
+            throw new IllegalStateException("No se puede abonar a un préstamo cancelado.");
+        }
         if (abono == null || abono.signum() <= 0) {
             throw new IllegalArgumentException("El abono debe ser mayor que cero.");
         }
@@ -87,10 +90,37 @@ public class Prestamo {
         if (saldoPendiente.signum() == 0) estado = EstadoPrestamo.PAGADO;
     }
 
+    /** Cancela un préstamo pendiente conservando su saldo como dato histórico. */
+    public void cancelar() {
+        if (estado != EstadoPrestamo.PENDIENTE) {
+            throw new IllegalStateException("Solo se pueden cancelar préstamos pendientes.");
+        }
+        estado = EstadoPrestamo.CANCELADO;
+    }
+
+    /** Revierte una cancelación si no fue posible guardar el cambio. */
+    public void restaurarPendiente() {
+        if (estado != EstadoPrestamo.CANCELADO) {
+            throw new IllegalStateException("El préstamo no está cancelado.");
+        }
+        estado = EstadoPrestamo.PENDIENTE;
+    }
+
+    /** Aplica un pago histórico al reconstruir datos; conserva cancelaciones. */
+    public void reconstruirAbono(BigDecimal abono) {
+        if (abono == null || abono.signum() <= 0 || abono.compareTo(saldoPendiente) > 0) {
+            throw new IllegalArgumentException("El pago histórico no es válido para el saldo del préstamo.");
+        }
+        saldoPendiente = saldoPendiente.subtract(abono).setScale(2, RoundingMode.HALF_UP);
+        if (estado != EstadoPrestamo.CANCELADO && saldoPendiente.signum() == 0) {
+            estado = EstadoPrestamo.PAGADO;
+        }
+    }
+
     /** Restaura el saldo antes de reconstruirlo con el histórico de pagos. */
     public void reiniciarSaldo() {
         saldoPendiente = montoTotal;
-        estado = EstadoPrestamo.PENDIENTE;
+        if (estado != EstadoPrestamo.CANCELADO) estado = EstadoPrestamo.PENDIENTE;
     }
 
     @Override

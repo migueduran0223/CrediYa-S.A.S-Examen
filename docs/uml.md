@@ -36,9 +36,19 @@ classDiagram
         <<enumeration>>
         PENDIENTE
         PAGADO
+        CANCELADO
     }
     class CrediYaApp
     class ReporteService
+    class GeneradorReportes
+    class FactoryReport
+    class Reporte {
+        <<interface>>
+        +generar(List~Prestamo~, List~Pago~, LocalDate) String
+    }
+    class ReporteGeneral
+    class ReporteMorosos
+    class ReporteEstadistico
     class EmpleadoRepository
     class ClienteRepository
     class PrestamoRepository
@@ -53,6 +63,14 @@ classDiagram
     Prestamo "1" <-- "0..*" Pago : recibe
     Prestamo --> EstadoPrestamo
     CrediYaApp --> ReporteService
+    CrediYaApp --> GeneradorReportes
+    GeneradorReportes --> FactoryReport
+    FactoryReport ..> ReporteGeneral : crea
+    FactoryReport ..> ReporteMorosos : crea
+    FactoryReport ..> ReporteEstadistico : crea
+    Reporte <|.. ReporteGeneral
+    Reporte <|.. ReporteMorosos
+    Reporte <|.. ReporteEstadistico
     CrediYaApp --> EmpleadoRepository
     CrediYaApp --> ClienteRepository
     CrediYaApp --> PrestamoRepository

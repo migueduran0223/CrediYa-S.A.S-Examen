@@ -1,0 +1,38 @@
+----------------------------------------
+Generado: 2026-12-16
+=== REPORTE GENERAL DE PRÉSTAMOS ===
+Fecha de consulta: 2026-12-16
+
+PRÉSTAMOS ACTIVOS (1)
+  Préstamo #1 | Cliente: María Gómez | Empleado: Ana Torres | Capital: $1000000.00 | Interés: 10.00% | Total: $1100000.00 | Cuotas: 10 de $110000.00 | Saldo: $950000.00 | Estado: PENDIENTE | Vence: 2027-04-15
+
+PRÉSTAMOS VENCIDOS (1)
+  Préstamo #2 | Cliente: Carlos Pérez | Empleado: Luis Rojas | Capital: $500000.00 | Interés: 8.00% | Total: $540000.00 | Cuotas: 6 de $90000.00 | Saldo: $540000.00 | Estado: PENDIENTE | Vence: 2026-07-10
+
+PRÉSTAMOS CANCELADOS (0)
+  No hay registros.
+
+RESUMEN DE VALORES
+Capital total prestado: $ 1.500.000,00
+Valor total pactado (capital + interés): $ 1.640.000,00
+Total pagado: $ 150.000,00
+Saldo pendiente general (incluye cancelados): $ 1.490.000,00
+Saldo pendiente no cancelado: $ 1.490.000,00
+
+----------------------------------------
+Generado: 2026-12-16
+=== CLIENTES MOROSOS ===
+Fecha de consulta: 2026-12-16
+Clientes: 1 | Préstamos vencidos: 1
+
+Cliente: Carlos Pérez | Documento: 80123456
+  Préstamo #2 | Venció: 2026-07-10 | Días de mora: 159 | Saldo: $ 540.000,00
+
+----------------------------------------
+Generado: 2026-12-16
+=== RESUMEN ESTADÍSTICO ===
+Fecha de consulta: 2026-12-16
+Préstamos pagados: 0 de 2 (0,00%)
+Promedio de días de mora: 159,0 días
+Clientes activos con saldo pendiente: 2
+

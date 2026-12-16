@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS prestamos (
   CONSTRAINT chk_prestamo_interes CHECK (interes >= 0),
   CONSTRAINT chk_prestamo_cuotas CHECK (cuotas > 0),
   CONSTRAINT chk_prestamo_saldo CHECK (saldo_pendiente >= 0 AND saldo_pendiente <= monto_total),
-  CONSTRAINT chk_prestamo_estado CHECK (estado IN ('PENDIENTE','PAGADO')),
+  CONSTRAINT chk_prestamo_estado CHECK (estado IN ('PENDIENTE','PAGADO','CANCELADO')),
   CONSTRAINT fk_prestamo_cliente FOREIGN KEY (cliente_id) REFERENCES clientes(id),
   CONSTRAINT fk_prestamo_empleado FOREIGN KEY (empleado_id) REFERENCES empleados(id),
   INDEX idx_prestamo_estado_vencimiento (estado, fecha_vencimiento)

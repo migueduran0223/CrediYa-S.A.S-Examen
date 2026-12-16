@@ -11,11 +11,13 @@ import java.util.stream.Collectors;
 public class ReporteService {
     public List<Prestamo> prestamosActivos(List<Prestamo> prestamos) {
         return prestamos.stream().filter(p -> p.getEstado() == EstadoPrestamo.PENDIENTE)
+                .filter(p -> p.getSaldoPendiente().signum() > 0)
                 .collect(Collectors.toList());
     }
 
     public List<Prestamo> prestamosVencidos(List<Prestamo> prestamos, LocalDate fechaConsulta) {
         return prestamos.stream().filter(p -> p.getEstado() == EstadoPrestamo.PENDIENTE)
+                .filter(p -> p.getSaldoPendiente().signum() > 0)
                 .filter(p -> p.getFechaVencimiento().isBefore(fechaConsulta))
                 .collect(Collectors.toList());
     }

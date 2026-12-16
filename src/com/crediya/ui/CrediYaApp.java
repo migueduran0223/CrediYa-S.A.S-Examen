@@ -3,6 +3,7 @@ package com.crediya.ui;
 import com.crediya.config.ConfiguracionBD;
 import com.crediya.model.Cliente;
 import com.crediya.model.Empleado;
+import com.crediya.model.EstadoPrestamo;
 import com.crediya.model.Pago;
 import com.crediya.model.Prestamo;
 import com.crediya.repository.ClienteRepository;
@@ -11,6 +12,7 @@ import com.crediya.repository.EmpleadoRepository;
 import com.crediya.repository.PagoRepository;
 import com.crediya.repository.PrestamoRepository;
 import com.crediya.service.ReporteService;
+import com.crediya.service.GeneradorReportes;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.SQLException;
@@ -19,6 +21,7 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+import java.util.stream.Collectors;
 
 /** Menú principal de consola para CrediYa. */
 public class CrediYaApp {
@@ -34,6 +37,7 @@ public class CrediYaApp {
     private static final ConfiguracionBD configuracionBD = new ConfiguracionBD();
     private static final CrediYaDatabase baseDatos = new CrediYaDatabase(configuracionBD);
     private static final ReporteService reportes = new ReporteService();
+    private static final GeneradorReportes generadorReportes = new GeneradorReportes();
     private static int siguienteIdEmpleado = 1;
     private static int siguienteIdCliente = 1;
     private static int siguienteIdPrestamo = 1;
@@ -56,6 +60,7 @@ public class CrediYaApp {
             System.out.println("8. Ver histórico de pagos");
             System.out.println("9. Reportes de cartera");
             System.out.println("10. Consultar préstamos de un cliente");
+            System.out.println("11. Cancelar préstamo pendiente");
             System.out.println("0. Salir");
             System.out.print("Elige una opción: ");
             switch (teclado.nextLine().trim()) {
@@ -69,6 +74,7 @@ public class CrediYaApp {
                 case "8": listarPagos(); break;
                 case "9": mostrarReportes(); break;
                 case "10": consultarPrestamosCliente(); break;
+                case "11": cancelarPrestamo(); break;
                 case "0": continuar = false; break;
                 default: System.out.println("Opción no válida. Intenta de nuevo.");
             }
@@ -115,7 +121,7 @@ public class CrediYaApp {
     /** Los pagos son el historial; con ellos se recalcula el saldo actual. */
     private static void reconstruirSaldos() {
         prestamos.forEach(Prestamo::reiniciarSaldo);
-        for (Pago pago : pagos) pago.getPrestamo().registrarAbono(pago.getMonto());
+        for (Pago pago : pagos) pago.getPrestamo().reconstruirAbono(pago.getMonto());
     }
 
     private static void guardarDatos() throws IOException, SQLException {
@@ -278,19 +284,62 @@ public class CrediYaApp {
 
     private static void mostrarReportes() {
         LocalDate hoy = LocalDate.now();
-        List<Prestamo> activos = reportes.prestamosActivos(prestamos);
-        List<Prestamo> vencidos = reportes.prestamosVencidos(prestamos, hoy);
-        List<Cliente> morosos = reportes.clientesMorosos(prestamos, hoy);
-        System.out.println("\n--- Reportes de cartera (" + hoy + ") ---");
-        System.out.println("Préstamos pendientes: " + activos.size());
-        System.out.println("Préstamos vencidos: " + vencidos.size());
-        System.out.println("Clientes morosos: " + morosos.size());
-        System.out.println("\nDetalle vencidos:");
-        if (vencidos.isEmpty()) System.out.println("No hay préstamos vencidos.");
-        else vencidos.forEach(System.out::println);
-        System.out.println("\nClientes morosos:");
-        if (morosos.isEmpty()) System.out.println("No hay clientes morosos.");
-        else morosos.forEach(System.out::println);
+        System.out.println("\n--- Generar reportes (" + hoy + ") ---");
+        System.out.println("1. Reporte general");
+        System.out.println("2. Clientes morosos");
+        System.out.println("3. Resumen estadístico");
+        System.out.println("4. Generar todos");
+        System.out.println("0. Volver al menú");
+        System.out.print("Elige una opción: ");
+        String opcion = teclado.nextLine().trim();
+        if ("0".equals(opcion)) return;
+        String[] tipos;
+        switch (opcion) {
+            case "1": tipos = new String[] {"general"}; break;
+            case "2": tipos = new String[] {"morosos"}; break;
+            case "3": tipos = new String[] {"estadistico"}; break;
+            case "4": tipos = new String[] {"general", "morosos", "estadistico"}; break;
+            default: System.out.println("Opción de reporte no válida."); return;
+        }
+        for (String tipo : tipos) {
+            try {
+                String contenido = generadorReportes.generar(tipo, prestamos, pagos, hoy);
+                System.out.println("\n" + contenido);
+                generadorReportes.registrarEnArchivo(contenido);
+                System.out.println("Reporte agregado a reportes.txt.");
+            } catch (IllegalArgumentException e) {
+                System.out.println("No se pudo generar el reporte: " + e.getMessage());
+            } catch (IOException e) {
+                System.out.println("El reporte se mostró, pero no se pudo guardar: " + e.getMessage());
+            }
+        }
+    }
+
+    private static void cancelarPrestamo() {
+        System.out.println("\n--- Cancelar préstamo pendiente ---");
+        List<Prestamo> cancelables = prestamos.stream()
+                .filter(p -> p.getEstado() == EstadoPrestamo.PENDIENTE)
+                .filter(p -> p.getSaldoPendiente().signum() > 0)
+                .collect(Collectors.toList());
+        if (cancelables.isEmpty()) {
+            System.out.println("No hay préstamos pendientes que se puedan cancelar.");
+            return;
+        }
+        cancelables.forEach(System.out::println);
+        Prestamo prestamo = buscarPrestamo(leerEnteroPositivo("ID del préstamo que deseas cancelar: "));
+        if (prestamo == null || !cancelables.contains(prestamo)) {
+            System.out.println("El préstamo no existe o no está pendiente.");
+            return;
+        }
+        System.out.println("La cancelación conservará el saldo como dato histórico, pero detendrá su cobro.");
+        System.out.print("¿Confirmas la cancelación? (S/N): ");
+        if (!"S".equalsIgnoreCase(teclado.nextLine().trim())) {
+            System.out.println("No se realizaron cambios.");
+            return;
+        }
+        prestamo.cancelar();
+        if (guardarConMensaje()) System.out.println("Préstamo cancelado y guardado.");
+        else prestamo.restaurarPendiente();
     }
 
     private static String leerTexto(String mensaje) {
